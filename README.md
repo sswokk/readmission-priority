@@ -2,11 +2,15 @@
 
 **With 1,980 follow-up slots, which discharges would a model flag for review?** In a retrospective comparison, XGBoost identified 527 recorded readmissions within 30 days. Ranking by prior inpatient visits identified 466 at the same workload.
 
+**[Open the live Streamlit dashboard](https://readmission-priority.streamlit.app/)**
+
+In **Capacity simulator**, move the slider from 10% to 20% to see how precision and recall change on the development set. Open **Test result** for the fixed 10% comparison on patients held out of training. **Model and SQL** shows the model scores and ranking query.
+
 [Analysis notebook](Start-Here.ipynb) · [SQL queries](sql/) · [Model training](train.py) · [Methods](METHODS.md) · [Aggregate results](results/)
 
 ![Results on 19,802 stays from patients held out of model training](assets/test-results.png)
 
-## Explore the project
+## Explore offline
 
 1. Download the repository ZIP and extract the folder. Open **Readmission-Priority.html** in a browser to explore how changing the follow-up capacity affects precision and recall.
 2. Select **Test results** to compare the three ranking strategies at a fixed 10% capacity. The charts use aggregate results and work offline.
