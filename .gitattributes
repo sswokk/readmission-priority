@@ -1,2 +1,7 @@
 * text=auto eol=lf
 *.png binary
+
+# Count SQL source and exclude only generated dashboard reports from GitHub statistics.
+*.sql linguist-language=SQL linguist-detectable=true
+/Readmission-Lab.html linguist-generated=true
+/Readmission-Priority.html linguist-generated=true
