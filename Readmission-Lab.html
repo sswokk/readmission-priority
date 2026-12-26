@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Readmission Lab · 30-day hospital returns</title>
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:22px}
+:root{--ink:#122e3e;--mute:#4c6371;--sea:#006d65;--blue:#356b97;--orange:#b9562b;--sky:#edf3f6;--foam:#e5f4ef;--line:#d6e1e1;--paper:#f5f7f5}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+main,header>div,footer{max-width:1130px;padding:0 30px;margin:auto}
+header{background:#102f41;color:white}
+.top{display:flex;justify-content:space-between;align-items:center;padding:23px 0;gap:14px;flex-wrap:wrap;border-bottom:1px solid #355565}
+.brand{font-size:17px;font-weight:700;display:flex;align-items:center;gap:12px}
+nav{display:flex;gap:23px;flex-wrap:wrap;font-size:14px}
+a{color:var(--sea);text-underline-offset:4px}nav a{color:#e5f2f2;text-decoration:none}nav a:hover{text-decoration:underline}
+.hero{padding:35px 0 32px}h1,h2,h3,p{margin:0}h1,h2{font-family:Georgia,serif;font-weight:400;line-height:1.12;letter-spacing:-.035em}
+h1{font-size:clamp(35px,4.7vw,57px);margin:10px 0 12px}.hero p{color:#d4e5e8;max-width:775px;font-size:17px}
+.kicker{font:700 12px/1.5 "Segoe UI",Arial,sans-serif;text-transform:uppercase;letter-spacing:.13em;color:var(--sea)}
+.hero .kicker{color:#84e4cc}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:20px 30px;border-top:1px solid #355565;padding:22px 0 30px}
+.metrics b{display:block;color:white;font-size:31px;line-height:1.25;font-weight:600;letter-spacing:-1px}.metrics span{font-size:14px;color:#c3dadd}
+section{margin-top:42px}h2{font-size:clamp(28px,3vw,36px);margin:5px 0 18px}
+h3{font-size:18px;line-height:1.4;letter-spacing:-.3px}
+small,.note{color:var(--mute);font-size:14px;line-height:1.48;display:block}p+p{margin-top:10px}
+.grid{display:grid;grid-template-columns:1.18fr 1fr;gap:18px}
+.card{background:white;border:1px solid var(--line);border-radius:15px;padding:24px;min-width:0}
+.chart{display:grid;gap:13px;margin:23px 0}
+.bar{display:grid;grid-template-columns:105px 1fr 62px;gap:12px;align-items:center;font-size:14px}
+.track{height:15px;background:#e9f0f0;border-radius:4px;overflow:hidden}.fill{height:100%;background:var(--sea);border-radius:4px}.bar b{text-align:right}
+.accent{background:var(--foam);padding:14px 16px;border-radius:8px;color:#154e4b;margin-top:17px;font-size:15px}
+.matrix{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0}.cell{padding:13px 14px;border-radius:9px;font-size:14px;line-height:1.35}
+.cell b{display:block;font-size:27px;font-weight:600}.tp{background:#d4f1e8;color:#005d53}.fp{background:#fae5d9;color:#893b19}
+.fn{background:#fff1d9;color:#7f5418}.tn{background:var(--sky);color:#365669}
+.explain{font-size:16px;line-height:1.55;margin:8px 0 0}.split{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#value{font-size:38px;color:var(--sea);font-weight:600;line-height:1.2}
+input{width:100%;margin:18px 0 4px;accent-color:var(--sea);cursor:pointer}
+button{background:white;color:var(--ink);border:1px solid #b3c7c9;border-radius:7px;padding:8px 12px;cursor:pointer;font:600 14px "Segoe UI",Arial,sans-serif}
+button[aria-pressed=true],button:hover{background:var(--sea);color:white;border-color:var(--sea)}
+.buttons{display:flex;flex-wrap:wrap;gap:8px;margin:17px 0}
+.track2{display:flex;height:22px;overflow:hidden;border-radius:4px;background:#e9f0f0;margin:8px 0 13px}.track2 i{height:100%}
+.catch{background:#007b6b}.miss{background:#e4b45f}.false{background:#d37a4b}.right{background:#b8d0df}
+.statline{display:flex;justify-content:space-between;gap:10px;margin:8px 0;color:var(--mute);font-size:15px}.statline b{color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0 16px}th,td{padding:10px 6px;border-bottom:1px solid var(--line);text-align:right}
+td:first-child,th:first-child{text-align:left;padding-left:0}th{font-weight:600;color:var(--mute);vertical-align:bottom}
+#features .bar{grid-template-columns:155px 1fr 48px;gap:8px}#features .fill{background:var(--blue)}
+summary{cursor:pointer;font-weight:600;color:var(--ink);padding:14px 0}details{border-bottom:1px solid var(--line)}details p{padding-bottom:16px;color:var(--mute)}
+details:last-child{border:none}footer{padding-top:35px;padding-bottom:48px;line-height:1.6;font-size:14px;color:var(--mute)}
+.card+.full{margin-top:16px}.wide{margin-top:17px}
+.query{background:#102f41;color:#ecf6f5;white-space:pre-wrap;padding:16px;border-radius:9px;font:15px/1.75 Consolas,monospace;overflow-wrap:anywhere;margin:16px 0 10px}
+.query select{font:inherit;padding:4px 8px;border:1px solid #8ce4d1;border-radius:5px;background:#d4f1e8;color:#123a39;max-width:100%}
+.label-result{font-size:24px;line-height:1.3;font-weight:600;color:var(--sea);margin-top:20px}
+@media(max-width:810px){.grid{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}.hero{padding:26px 0}
+.card{padding:18px}nav{gap:15px}main,header>div,footer{padding-left:18px;padding-right:18px}section{margin-top:30px}}
+@media(max-width:460px){.metrics span{font-size:13px}.metrics b{font-size:26px}.bar{grid-template-columns:80px 1fr 49px;gap:7px}nav{font-size:13px;gap:13px}
+#features .bar{grid-template-columns:116px 1fr 40px;font-size:13px}.cell{padding:12px 9px}.hero p{font-size:16px}td,th{font-size:13px;padding:8px 3px}}
+@media print{body{background:white}.card,header,details{break-inside:avoid}*{print-color-adjust:exact}nav,.buttons,input{display:none}.grid{display:block}.card{margin-bottom:16px}}
+</style>
+</head>
+<body>
+<header><div>
+<div class="top"><div class="brand"><svg width="34" height="30" viewBox="0 0 34 30" aria-hidden="true"><rect width="34" height="30" rx="8" fill="#8ce4d1"/><path d="M4 16h6l3-8 6 15 4-12 2 5h5" fill="none" stroke="#153c45" stroke-width="2.4" stroke-linejoin="round"/></svg>Readmission Lab</div>
+<nav><a href="#cohort">Findings</a><a href="#sql">SQL practice</a><a href="#lab">Threshold lab</a><a href="#models">Models</a><a href="#interview">Interview</a></nav></div>
+<div class="hero"><div class="kicker">UCI diabetes study &nbsp; / &nbsp; 130 US hospitals &nbsp; / &nbsp; 1999–2008</div>
+<h1>Who returns within 30 days?</h1>
+<p>Using information available at discharge, how well can a model identify hospital stays followed by a recorded return in under 30 days?</p></div>
+<div class="metrics" id="metrics"></div>
+</div></header>
+<noscript>Open this report in a browser with JavaScript enabled. All calculations use local aggregate data.</noscript>
+<main>
+<section id="cohort">
+<div class="kicker">01 &nbsp; / &nbsp; Findings</div><h2>Prior visits and early returns</h2>
+<div class="grid"><div class="card"><h3>Recorded return rate by inpatient history</h3>
+<small>Development set · Inpatient visits in the preceding year</small>
+<div id="history" class="chart"></div>
+<p class="note" id="hcount"></p>
+<p class="accent" id="insight"></p></div>
+<div class="card"><h3>How the model performed on new patients</h3><small id="locked"></small>
+<div class="matrix" id="matrix"></div><p id="interpret" class="explain"></p></div></div>
+<div id="sql" class="card wide"><div class="grid"><div>
+<h3>SQL practice · Which stays count as early returns?</h3>
+<p class="note">Change the condition to count only returns in under 30 days. The example starts by counting every recorded readmission.</p>
+<div class="query">CASE WHEN readmitted <select id="condition" aria-label="SQL condition for the readmission label"><option value="any">&lt;&gt; 'NO'</option><option value="early">= '&lt;30'</option><option value="late">= '&gt;30'</option><option value="none">= 'NO'</option></select>
+     THEN 1 ELSE 0
+END AS early_return</div>
+<small>This preview uses the grouped counts from SQL. Your choice leaves the trained model unchanged.</small></div>
+<div><h3>What your condition selects</h3>
+<div aria-live="polite"><p class="label-result" id="label-count"></p><p class="accent" id="label-hint"></p></div></div>
+</div></div></section>
+<section id="lab">
+<div class="kicker">02 &nbsp; / &nbsp; Interactive exercise</div><h2>What changes when you move the cutoff?</h2>
+<div class="grid"><div class="card">
+<div class="split"><h3><label for="cut">Score cutoff</label></h3><output id="value" for="cut"></output></div>
+<p class="note">A score at or above the cutoff counts as a flag.</p>
+<input id="cut" type="range" min="1" max="100" step="1" value="13">
+<div class="split note"><span>0.01 · More flags</span><span>1.00 · Fewer flags</span></div>
+<div class="buttons"><button id="reset"></button><button data-t="8">0.08</button><button data-t="20">0.20</button><button data-t="50">0.50</button></div>
+<p class="note" id="scope"></p>
+<p class="accent" id="baseline"></p></div>
+<div class="card" aria-live="polite">
+<h3 id="nflag"></h3>
+<div class="statline"><span>Precision · Returns among flags</span><b id="prec"></b></div>
+<div class="track2"><i id="a" class="catch"></i><i id="b" class="false"></i></div>
+<small id="pc"></small>
+<div class="statline" style="margin-top:19px"><span>Recall · Returns caught</span><b id="rec"></b></div>
+<div class="track2"><i id="c" class="catch"></i><i id="d" class="miss"></i></div>
+<small id="rc"></small>
+<div class="statline" style="margin-top:20px"><span>F1 score</span><b id="f1"></b></div>
+<div class="statline"><span>Accuracy</span><b id="acc"></b></div>
+</div></div></section>
+<section id="models">
+<div class="kicker">03 &nbsp; / &nbsp; Model evidence</div><h2>What earned the model its place?</h2>
+<div class="grid"><div class="card"><h3>Average precision across validation folds</h3>
+<table><thead><tr><th>Model</th><th>Fold 1</th><th>Fold 2</th><th>Fold 3</th><th>Mean</th></tr></thead><tbody id="cv"></tbody></table>
+<p id="cvnote" class="note"></p><h3 style="margin-top:19px">Final test scores</h3>
+<table><thead><tr><th>Metric</th><th>Constant score</th><th id="winner"></th></tr></thead><tbody id="comparison"></tbody></table>
+<small>Higher is better for ROC AUC and average precision. A lower Brier score means lower average squared probability error.</small>
+</div>
+<div class="card"><h3>What influenced the scores?</h3>
+<small id="how"></small>
+<div id="features" class="chart"></div><p class="note">Each bar shows the average size of a feature’s contribution on the test set. The direction can vary across stays. These associations cannot establish causation.</p></div></div>
+<div class="card wide">
+<details><summary>Calibration check · How close were scores to recorded rates?</summary>
+<table><thead><tr><th>Score range</th><th>Stays</th><th>Mean score</th><th>Observed</th></tr></thead><tbody id="cal"></tbody></table>
+<p>Compare mean score with observed frequency in each band. These broad groups can hide differences within a band or across populations.</p></details>
+<details><summary>Data, exclusions and limitations</summary><p id="flow"></p><p>The source label &lt;30 counts as an early return. Both &gt;30 and NO count as negative. Returns elsewhere may be missed. The records include repeat stays and transfers, and the label does not distinguish planned from unplanned returns.</p><p>These historical data lack dates and hospital identifiers for a time-based or hospital-based test. A patient split measures performance on other patients in this dataset. It cannot establish generalisation to other hospitals or current practice.</p></details>
+</div></section>
+<section id="interview"><div class="kicker">04 &nbsp; / &nbsp; Interview practice</div><h2>Can you defend the decisions?</h2>
+<div class="card"><p class="note">Answer each question aloud first, then expand it to compare.</p>
+<details><summary>Why split by patient if each row is a separate stay?</summary><p>A patient can contribute several encounters. A row split might let the model exploit patterns from someone it has already seen. The patient number keeps those rows together, and both IDs stay out of the predictors.</p></details>
+<details><summary>Why predict at discharge?</summary><p>Length of stay and discharge destination only become final then. For an admission-time model, I would remove those fields and any other information that arrives during the stay, then retrain and validate from scratch.</p></details>
+<details><summary>Why compare against logistic regression?</summary><p>It provides a simple linear relationship on the log-odds scale. Boosted trees can learn nonlinear patterns and interactions. The validation difference is small, so simplicity is still a reasonable argument for logistic regression.</p></details>
+<details><summary>Why use average precision for selection and F1 for the cutoff?</summary><p>Average precision evaluates ranking across thresholds by weighting precision by the increase in recall. After choosing the model, F1 balances precision and recall at one cutoff. A practical threshold would require the costs of misses and false flags, as well as available capacity.</p></details>
+<details><summary>How do you know your SQL join preserved the correct counts?</summary><p>The development table has one row per patient and a primary key. The join is many-to-one. I compare both the sum of stays and the sum of positives across SQL groups with the training data before fitting.</p></details>
+<details><summary>Where does this model fail?</summary><p id="weak"></p></details>
+</div></section></main>
+<footer><strong>Educational analysis only.</strong> This report uses aggregate results. It is unsuitable for individual medical decisions.<br>
+Source &nbsp;·&nbsp; Clore, Cios, DeShazo &amp; Strack (2014), <a href="https://doi.org/10.24432/C5230J">UCI Diabetes 130-US Hospitals</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Cohort filters, modelling and visualisations added for this project.</footer>
+<script>
+const D={"seed":42,"engine":"sqlite","features":["time_in_hospital","num_lab_procedures","num_procedures","num_medications","number_outpatient","number_emergency","number_inpatient","number_diagnoses","age_band","admission_type","discharge_code","a1c","insulin","diabetes_med"],"winner":"XGBoost","versions":{"python":"3.12.16","pandas":"2.2.3","numpy":"2.3.5","sklearn":"1.8.0","xgboost":"3.1.2"},"source_rows":101766,"source_patients":71518,"excluded":2423,"cohort":{"n":99343,"patients":69990,"events":11314,"rate":0.11388824577474005},"label_counts":{"\u003c30":11314,">30":35502,"NO":52527},"train":{"n":79541,"patients":55992,"events":9098,"rate":0.11438126249355678},"test":{"n":19802,"patients":13998,"events":2216,"rate":0.11190788809211191},"patient_overlap":0,"cv":[{"name":"Logistic regression","fold_ap":[0.20234980314676154,0.21225986176417427,0.2235009641840355],"cv_ap":0.2127035430316571},{"name":"XGBoost","fold_ap":[0.2078704194614549,0.2138662670032322,0.2306530686459411],"cv_ap":0.21746325170354272}],"cutoff":0.13,"validation_grid":[[9098,70443,0,0],[9098,70443,0,0],[9096,70375,2,68],[9057,69556,41,887],[8882,65932,216,4511],[8470,58740,628,11703],[7990,51311,1108,19132],[7407,44413,1691,26030],[6880,38421,2218,32022],[6406,33637,2692,36806],[5778,28165,3320,42278],[5100,22669,3998,47774],[4410,17951,4688,52492],[3866,14862,5232,55581],[3417,12409,5681,58034],[3043,10327,6055,60116],[2752,8881,6346,61562],[2454,7424,6644,63019],[2148,6086,6950,64357],[1894,4986,7204,65457],[1663,4126,7435,66317],[1445,3403,7653,67040],[1261,2816,7837,67627],[1148,2423,7950,68020],[1035,2065,8063,68378],[944,1776,8154,68667],[862,1571,8236,68872],[784,1377,8314,69066],[710,1188,8388,69255],[638,1060,8460,69383],[583,916,8515,69527],[525,794,8573,69649],[478,679,8620,69764],[432,605,8666,69838],[387,535,8711,69908],[343,459,8755,69984],[309,402,8789,70041],[280,354,8818,70089],[252,314,8846,70129],[223,279,8875,70164],[211,253,8887,70190],[182,224,8916,70219],[160,189,8938,70254],[141,166,8957,70277],[125,145,8973,70298],[112,114,8986,70329],[93,101,9005,70342],[85,95,9013,70348],[71,81,9027,70362],[63,71,9035,70372],[55,64,9043,70379],[42,56,9056,70387],[36,51,9062,70392],[26,45,9072,70398],[22,34,9076,70409],[20,28,9078,70415],[17,26,9081,70417],[13,24,9085,70419],[11,21,9087,70422],[7,18,9091,70425],[7,14,9091,70429],[5,10,9093,70433],[5,5,9093,70438],[4,3,9094,70440],[3,3,9095,70440],[3,2,9095,70441],[2,2,9096,70441],[2,1,9096,70442],[2,0,9096,70443],[2,0,9096,70443],[0,0,9098,70443],[0,0,9098,70443],[0,0,9098,70443],[0,0,9098,70443],[0,0,9098,70443],[0,0,9098,70443],[0,0,9098,70443],[0,0,9098,70443],[0,0,9098,70443],[0,0,9098,70443],[0,0,9098,70443],[0,0,9098,70443],[0,0,9098,70443],[0,0,9098,70443],[0,0,9098,70443],[0,0,9098,70443],[0,0,9098,70443],[0,0,9098,70443],[0,0,9098,70443],[0,0,9098,70443],[0,0,9098,70443],[0,0,9098,70443],[0,0,9098,70443],[0,0,9098,70443],[0,0,9098,70443],[0,0,9098,70443],[0,0,9098,70443],[0,0,9098,70443],[0,0,9098,70443],[0,0,9098,70443]],"metrics":{"ap":0.21873583473199204,"auc":0.6594842478078846,"brier":0.09506795751259457,"precision":0.18802502234137622,"recall":0.4747292418772563,"f1":0.26936371783382407,"accuracy":0.7117967882032118},"baseline":{"ap":0.11190788809211191,"auc":0.5,"accuracy":0.8880921119078881,"brier":0.09939063025580497},"calibration":[{"low":0,"high":0.05,"n":1189,"predicted":0.04442119416040568,"observed":0.04121110176619008},{"low":0.05,"high":0.1,"n":8783,"predicted":0.07343118410075253,"observed":0.07184333371285438},{"low":0.1,"high":0.15,"n":5968,"predicted":0.12152037422245134,"observed":0.11913538873994638},{"low":0.15,"high":0.2,"n":2189,"predicted":0.17237299688878588,"observed":0.16537231612608497},{"low":0.2,"high":0.3,"n":1226,"predicted":0.23405153007773746,"observed":0.23164763458401305},{"low":0.3,"high":1,"n":447,"predicted":0.3922694957496336,"observed":0.4004474272930649}],"method":"TreeSHAP","effects":{"number_inpatient":0.3205082416534424,"discharge_code":0.20697657763957977,"number_diagnoses":0.06300565600395203,"age_band":0.04400356113910675,"number_emergency":0.03955055773258209,"time_in_hospital":0.03575779125094414,"insulin":0.03458547964692116,"num_lab_procedures":0.030273357406258583,"diabetes_med":0.027089277282357216,"a1c":0.02432813122868538,"num_medications":0.01967305690050125,"admission_type":0.01563454233109951,"num_procedures":0.011590718291699886,"number_outpatient":0.008352477103471756},"history":[{"prior_band":0,"stays":52968,"early_returns":4548,"percent_early":8.59},{"prior_band":1,"stays":15209,"early_returns":2032,"percent_early":13.36},{"prior_band":2,"stays":5856,"early_returns":1073,"percent_early":18.32},{"prior_band":3,"stays":5508,"early_returns":1445,"percent_early":26.23}],"locked_counts":[1052,4543,1164,13043]};
+const el=id=>document.getElementById(id),put=(id,v)=>el(id).textContent=v;
+const num=x=>x.toLocaleString('en-US'),pct=x=>(100*x).toFixed(1)+'%',dec=x=>x.toFixed(3);
+const M=D.metrics,T=D.test, [tp,fp,fn,tn]=D.locked_counts;
+const fixed=Math.round(D.cutoff*100);
+const bars=(arr,max)=>arr.map(([label,v,txt])=>'<div class="bar"><span>'+label+'</span><div class="track"><div class="fill" style="width:'+100*v/max+'%"></div></div><b>'+txt+'</b></div>').join('');
+el('metrics').innerHTML=[[num(D.cohort.n),'Eligible stays'],[num(D.cohort.patients),'Unique patients'],[pct(D.cohort.rate),'Recorded early returns'],[dec(M.auc),'Test ROC AUC']].map(([v,l])=>'<div><b>'+v+'</b><span>'+l+'</span></div>').join('');
+el('history').innerHTML=bars(D.history.map(r=>[r.prior_band===3?'3+ visits':r.prior_band===1?'1 visit':r.prior_band+' visits',r.percent_early,r.percent_early.toFixed(2)+'%']),Math.max(...D.history.map(x=>x.percent_early)));
+let first=D.history[0],last=D.history[3];
+put('hcount','The zero-visit group had '+num(first.early_returns)+' early returns in '+num(first.stays)+' stays. The 3+ group had '+num(last.early_returns)+' in '+num(last.stays)+'.');
+put('insight','The recorded return rate was '+(last.percent_early/first.percent_early).toFixed(1)+'× as high in the 3+ group. Prior visits may reflect other factors, including illness severity.');
+put('locked',D.winner+' · Fixed cutoff '+D.cutoff.toFixed(2)+' · '+num(T.n)+' held-out stays');
+el('matrix').innerHTML=[[tp,'Returns caught','tp'],[fp,'False flags','fp'],[fn,'Returns missed','fn'],[tn,'Correct negatives','tn']].map(([v,l,c])=>'<div class="cell '+c+'"><b>'+num(v)+'</b>'+l+'</div>').join('');
+put('interpret','The model caught '+pct(M.recall)+' of recorded early returns. Among flagged stays, '+pct(M.precision)+' had an early return.');
+function previewLabel(){
+ const labels=D.label_counts, early=labels['<30'], late=labels['>30'];
+ const [count,hint]={
+   any:[early+late,'This includes '+num(late)+' later returns. Which single label matches the time window?'],
+   early:[early,'Correct. Both later returns and stays with no recorded return get a 0. The outcome column must stay out of the model inputs.'],
+   late:[late,'This selects only later returns. Check which way the comparison sign points inside the label.'],
+   none:[labels.NO,'These stays had no recorded return. A 1 should indicate an early return.']
+ }[el('condition').value];
+ put('label-count',num(count)+' of '+num(D.cohort.n)+' stays · '+pct(count/D.cohort.n));
+ put('label-hint',hint);
+}
+el('condition').onchange=previewLabel;previewLabel();
+put('scope','Explore '+num(D.train.n)+' out-of-fold development scores. Each score comes from a model that never saw that patient. The held-out result above stays fixed.');
+put('baseline','On the test set, always predicting “no early return” would give '+pct(D.baseline.accuracy)+' accuracy and catch zero of the '+num(T.events)+' early returns.');
+put('reset','Reset to '+D.cutoff.toFixed(2));el('reset').dataset.t=fixed;
+function update(t){
+ el('cut').value=t;put('value',(t/100).toFixed(2));
+ const [a,b,c,d]=D.validation_grid[t-1],p=a/(a+b||1),r=a/(a+c||1);
+ put('nflag',num(a+b)+' flags across '+num(a+b+c+d)+' stays');
+ put('prec',a+b?pct(p):'No flags');put('rec',pct(r));
+ put('pc',num(a)+' true positives · '+num(b)+' false positives');
+ put('rc',num(a)+' caught · '+num(c)+' missed');
+ put('f1',dec(2*a/(2*a+b+c||1)));put('acc',pct((a+d)/(a+b+c+d)));
+ for(const [id,v] of [['a',p],['b',a+b?1-p:0],['c',r],['d',1-r]])el(id).style.width=100*v+'%';
+ document.querySelectorAll('button').forEach(q=>q.setAttribute('aria-pressed',+q.dataset.t===t));
+}
+document.querySelectorAll('button').forEach(q=>q.onclick=()=>update(+q.dataset.t));
+el('cut').oninput=e=>update(+e.target.value);update(fixed);
+const row=arr=>'<tr>'+arr.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
+el('cv').innerHTML=D.cv.map(m=>row([m.name,...m.fold_ap.map(dec),'<b>'+dec(m.cv_ap)+'</b>'])).join('');
+put('cvnote',D.winner+' had the higher mean average precision. The cutoff maximised F1 on the pooled out-of-fold predictions, before test evaluation.');
+put('winner',D.winner);el('comparison').innerHTML=[['Average precision','ap'],['ROC AUC','auc'],['Brier score','brier']].map(([s,k])=>row([s,dec(D.baseline[k]),dec(M[k])])).join('');
+put('how',D.method+' · Mean absolute contribution in log-odds');
+const labels={number_inpatient:'Prior inpatient visits',discharge_code:'Discharge destination',number_diagnoses:'Diagnosis count',age_band:'Age band',number_emergency:'Prior emergency visits',time_in_hospital:'Length of stay',insulin:'Insulin status',num_lab_procedures:'Lab procedures',a1c:'A1C result',diabetes_med:'Diabetes medication',num_medications:'Medications',admission_type:'Admission type',num_procedures:'Procedure count',number_outpatient:'Prior outpatient visits'};
+el('features').innerHTML=bars(Object.entries(D.effects).slice(0,7).map(([k,v])=>[labels[k],v,dec(v)]),Math.max(...Object.values(D.effects)));
+el('cal').innerHTML=D.calibration.map(b=>row([Math.round(b.low*100)+'–'+Math.round(b.high*100)+'%',num(b.n),pct(b.predicted),pct(b.observed)])).join('');
+put('flow','UCI supplied '+num(D.source_rows)+' encounters. Excluding '+num(D.excluded)+' stays ending in death or hospice left '+num(D.cohort.n)+' eligible encounters and '+num(D.cohort.events)+' early returns. There were '+num(D.train.patients)+' development patients and '+num(T.patients)+' test patients with zero overlap.');
+put('weak','At the fixed cutoff, '+num(fp)+' flags were false and '+num(fn)+' returns were missed. I would test on more recent patients at independent sites, assess calibration and subgroup errors, and clarify the cost of both mistakes before considering any practical use.');
+</script></body></html>
